@@ -74,10 +74,9 @@ export default function PropertyPhotos({
     return (
       <ul className="w-[calc(100%-2rem)] mx-auto grid gap-2 md:grid-cols-2">
         {fotos.map(({ resized, resized_md, destaque, source }, index) => {
-          // No celular usa a versão reduzida em vez do original (2 a 4 MB) e só prioriza as
-          // primeiras: carregar todas de uma vez estoura a memória do Safari no iPhone.
-          // resized_md (900×600) fica nítida na tela 3x; resized (410×265) é o plano B.
-          const fotoLeve = resized_md || resized || source.uri;
+          // Original pelo otimizador do Next (que entrega já no tamanho da tela): a versão
+          // `resized` tem só 410px e ficava pixelada esticada. Reduzidas só como plano B.
+          const fotoLeve = source.uri || resized_md || resized;
           const isLast = index + 1 === fotos.length;
           // Renderiza a foto para todas as posições, exceto a última quando o
           // usuário NÃO é liberado (aí o último slot vira o gate de contato).
@@ -92,13 +91,15 @@ export default function PropertyPhotos({
                   loading={index < 2 ? undefined : "lazy"}
                   width={924}
                   height={598}
+                  // Grade de 1 coluna no celular e 2 no desktop: o celular baixa só a largura da tela.
+                  sizes="(max-width: 768px) 100vw, 50vw"
                   style={{
                     maxWidth: "100%",
                     height: "100%",
                     maxHeight: "598px",
                     objectFit: "cover",
                   }}
-                  quality={100}
+                  quality={85}
                 />
                 {logoMarca && (
                   <div className="absolute top-2 right-2">
